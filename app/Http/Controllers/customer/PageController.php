@@ -41,54 +41,19 @@ class PageController extends Controller
         return view('customer.home', compact('categories', 'products', 'cartItems'));
     }
 
-    public function products(Request $request)
-    {
-        $categories = Category::all();
-
-        $query = Product::query();
-
-        if ($request->filled('category')) {
-            $query->where('category_id', $request->category);
-        }
-
-        if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
-
-        $products = $query->get();
-
-        $cartItems = [];
-
-        if (Auth::check()) {
-            $user = Auth::user();
-            $cartItems = CartItem::with('product')->where('user_id', $user->id)->get();
-        }
-
-        return view('customer.products', compact('categories', 'products', 'cartItems'));
-    }
-
     public function howToOrder()
     {
         return view('customer.how_to_order');
     }
 
-    // ✅ [TAMBAHAN HANIF] — Method untuk halaman detail produk
-    public function productDetail($id)
+    public function guide()
     {
-        // Ambil data produk berdasarkan ID
-        $product = Product::findOrFail($id);
-
-        // Ambil produk lain untuk rekomendasi (opsional)
-        $relatedProducts = Product::where('category_id', $product->category_id)->where('id', '!=', $id)->take(4)->get();
-
-        // Kirim ke view customer/product-detail.blade.php
-        return view('customer.product-detail', compact('product', 'relatedProducts'));
+        return view('customer.guide');
     }
 
-    public function cart()
+    public function account()
     {
         $user = Auth::user();
-        $cartItems = CartItem::with('product')->where('user_id', $user->id)->get();
-        return view('customer.cart', compact('cartItems'));
+        return view('customer.account', compact('user'));
     }
 }
